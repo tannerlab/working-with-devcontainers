@@ -22,7 +22,8 @@ USER root
 COPY bin/git /usr/local/bin/git
 RUN chmod +x /usr/local/bin/git
 
-# Mount points for the persisted agent-state volumes
+# Mount points for the persisted agent-state volumes, seeded with the codex defaults
+COPY codex-config.toml /home/vscode/.codex/config.toml
 RUN mkdir -p /home/vscode/.claude /home/vscode/.codex && \
     chown -R vscode:vscode /home/vscode/.claude /home/vscode/.codex
 
