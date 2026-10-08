@@ -9,9 +9,7 @@
   "initializeCommand": "bash -lc 'mkdir -p \"$HOME/code-envs\"; f=\"$HOME/code-envs/${localWorkspaceFolderBasename}.env\"; [ -f \"$f\" ] || : > \"$f\"'",
   "runArgs": [
     "--env-file",
-    "${env:HOME}/code-envs/${localWorkspaceFolderBasename}.env",
-    "-p",
-    "3000:3000"
+    "${env:HOME}/code-envs/${localWorkspaceFolderBasename}.env"
   ],
   "forwardPorts": [3000],
   "workspaceFolder": "/workspace",
