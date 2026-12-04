@@ -21,10 +21,10 @@
   "workspaceFolder": "/workspace",
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
   "remoteUser": "vscode",
-  // Fixes owners in the mounts. Skips read-only files: Docker Desktop can't chown them (git objects).
-  "onCreateCommand": "sudo find /workspace /vscode \\( ! -user vscode -o ! -group vscode \\) -perm -u+w -exec chown -h vscode:vscode {} +",
+  // Fixes owners in the mounts. Skips read-only files: Docker Desktop cannot chown them (git objects).
+  "onCreateCommand": "sudo find /workspace $(ls -d /vscode 2>/dev/null) \\( ! -user vscode -o ! -group vscode \\) -perm -u+w -exec chown -h vscode:vscode {} +",
   "postCreateCommand": "echo \"alias ll='ls -alF'\" >> $HOME/.bashrc && cd /workspace && if [ ! -d \"node_modules\" ]; then npm ci; fi",
-  "postStartCommand": "sudo find /workspace /vscode \\( ! -user vscode -o ! -group vscode \\) -perm -u+w -exec chown -h vscode:vscode {} +",
+  "postStartCommand": "sudo find /workspace $(ls -d /vscode 2>/dev/null) \\( ! -user vscode -o ! -group vscode \\) -perm -u+w -exec chown -h vscode:vscode {} +",
   "customizations": {
     "vscode": {
       "extensions": [

@@ -18,7 +18,7 @@ Both bind-mount the repo into `/workspace` (changes persist on the host).
 - File is empty by default; add required secrets there.
 - AI container gets no env file.
 - Keeping env files outside the repo keeps them out of the `/workspace` bind mount.
-- Another folder: set `DEVCONTAINER_ENV_DIR` to a path relative to your home folder, e.g. `export DEVCONTAINER_ENV_DIR=.config/envs` in your shell profile. VS Code reads it at its start, so restart VS Code after a change.
+- Another folder: set `DEVCONTAINER_ENV_DIR` to a path relative to your home folder, e.g. `export DEVCONTAINER_ENV_DIR=.config/envs` in your shell profile. The IDE reads it at its start, so restart the IDE after a change.
 
 ### AI Container
 
@@ -29,9 +29,9 @@ Both bind-mount the repo into `/workspace` (changes persist on the host).
 ### Getting Started (Development)
 
 - Clone this repo
-- Open it in VSCode
+- Open it in an IDE that supports devcontainers (VS Code, WebStorm…)
 - Ensure Docker is running
-- Follow the suggestion to "Reopen in Container"
+- Open the dev container (`.devcontainer/dev`)
 - Inside the container: `npm run dev`
 
 ### Extensions

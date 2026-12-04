@@ -21,11 +21,11 @@
   "otherPortsAttributes": {
     "onAutoForward": "ignore"
   },
-  // Fixes owners in the mounts. Skips read-only files: Docker Desktop can't chown them (git objects).
-  "onCreateCommand": "sudo find /workspace /vscode $HOME/.claude $HOME/.codex \\( ! -user vscode -o ! -group vscode \\) -perm -u+w -exec chown -h vscode:vscode {} +",
+  // Fixes owners in the mounts. Skips read-only files: Docker Desktop cannot chown them (git objects).
+  "onCreateCommand": "sudo find /workspace $(ls -d /vscode 2>/dev/null) $HOME/.claude $HOME/.codex \\( ! -user vscode -o ! -group vscode \\) -perm -u+w -exec chown -h vscode:vscode {} +",
   "postCreateCommand": "echo \"alias ll='ls -alF'\" >> $HOME/.bashrc",
-  // Codex doesn't update itself.
-  "postStartCommand": "sudo find /workspace /vscode $HOME/.claude $HOME/.codex \\( ! -user vscode -o ! -group vscode \\) -perm -u+w -exec chown -h vscode:vscode {} + && (sudo npm install -g @openai/codex@latest --no-fund --no-audit >/dev/null 2>&1 || echo 'Codex update failed; keeping the installed version.')",
+  // Codex does not update itself.
+  "postStartCommand": "sudo find /workspace $(ls -d /vscode 2>/dev/null) $HOME/.claude $HOME/.codex \\( ! -user vscode -o ! -group vscode \\) -perm -u+w -exec chown -h vscode:vscode {} + && (sudo npm install -g @openai/codex@latest --no-fund --no-audit >/dev/null 2>&1 || echo 'Codex update failed; keeping the installed version.')",
   "customizations": {
     "vscode": {
       "extensions": [

@@ -21,7 +21,7 @@ COPY codex-config.toml /home/vscode/.codex/config.toml
 RUN mkdir -p /home/vscode/.claude /home/vscode/.codex && \
     chown -R vscode:vscode /home/vscode/.claude /home/vscode/.codex
 
-# As vscode, so Claude Code can update itself
+# Install as vscode, so that Claude Code can update itself
 USER vscode
 ENV PATH="/home/vscode/.local/bin:${PATH}"
 RUN curl -fsSL https://claude.ai/install.sh | bash
