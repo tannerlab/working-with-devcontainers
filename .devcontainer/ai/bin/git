@@ -1,30 +1,78 @@
-#!/usr/bin/env sh
-set -eu
+#!/usr/bin/env bash
+# Read-only git. A guard rail, not a security boundary: /usr/bin/git stays reachable.
+set -euo pipefail
 
 REAL=/usr/bin/git
 
-cmd=""
-for a in "$@"; do
-  case "$a" in
-    -*) ;;
-    *) cmd="$a"; break ;;
+args=("$@")
+deny() {
+  echo "git ${args[*]}: disabled in the AI container (read-only mode)." >&2
+  exit 1
+}
+
+# Subcommand: the first non-option argument. -C and -c take a value.
+i=0
+while ((i < ${#args[@]})); do
+  case "${args[i]}" in
+    -C | -c) i=$((i + 2)) ;;
+    -*) i=$((i + 1)) ;;
+    *) break ;;
   esac
 done
-
-[ -z "${cmd}" ] && exec "$REAL" "$@"
+((i < ${#args[@]})) || exec "$REAL" "$@" # git --version, git --help
+cmd=${args[i]}
+rest=("${args[@]:i+1}")
 
 case "$cmd" in
-  status|diff|log|show|blame|grep|shortlog|describe|rev-parse|ls-files|cat-file|name-rev|for-each-ref|help|version|config|rev-list|branch|tag|stash|merge-base|check-ignore|ls-tree|symbolic-ref|diff-tree|diff-index|+diff-files|hash-object)
-    exec "$REAL" "$@"
+  status | diff | log | show | show-ref | blame | grep | shortlog | describe | rev-parse | rev-list | \
+    ls-files | ls-tree | cat-file | name-rev | for-each-ref | merge-base | check-ignore | \
+    diff-tree | diff-index | diff-files | help | version) ;;
+
+  # Listing flags only: any other argument creates, renames or deletes.
+  branch)
+    for a in "${rest[@]}"; do
+      case "$a" in
+        -a | --all | -r | --remotes | -v | -vv | --verbose | -l | --list | --show-current | \
+          --contains=* | --no-contains=* | --merged | --merged=* | --no-merged | --no-merged=* | \
+          --points-at=* | --sort=* | --format=* | --color | --color=* | --no-color | \
+          --column | --column=* | --no-column | -i | --ignore-case) ;;
+        *) deny ;;
+      esac
+    done
     ;;
+  tag)
+    for a in "${rest[@]}"; do
+      case "$a" in
+        -l | --list | -n | -n[0-9]* | --contains=* | --no-contains=* | --merged | --merged=* | \
+          --no-merged | --no-merged=* | --points-at=* | --sort=* | --format=* | --color | \
+          --color=* | --no-color | --column | --column=* | --no-column | -i | --ignore-case) ;;
+        *) deny ;;
+      esac
+    done
+    ;;
+
+  config)
+    read=no
+    case "${rest[0]-}" in get | list) read=yes ;; esac
+    for a in "${rest[@]}"; do
+      case "$a" in
+        --get | --get-all | --get-regexp | --list | -l) read=yes ;;
+        --global | --system | --local | --worktree | --file=* | --show-origin | --show-scope | \
+          --name-only | -z | --null | --type=* | --default=* | --includes | --no-includes | \
+          --all | --regexp | --value=*) ;;
+        -*) deny ;;
+      esac
+    done
+    [[ $read == yes ]] || deny
+    ;;
+
   remote)
-    case " $* " in
-      *" -v "*|*" --verbose "*) exec "$REAL" "$@" ;;
-      *) echo "git remote (except -v/--verbose) disabled in AI container" >&2; exit 1 ;;
-    esac
+    for a in "${rest[@]}"; do
+      case "$a" in -v | --verbose) ;; *) deny ;; esac
+    done
     ;;
-  *)
-    echo "git $cmd disabled in AI container (read-only mode)" >&2
-    exit 1
-    ;;
+
+  *) deny ;;
 esac
+
+exec "$REAL" "$@"

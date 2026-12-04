@@ -18,6 +18,13 @@ Both bind-mount the repo into `/workspace` (changes persist on the host).
 - File is empty by default; add required secrets there.
 - AI container gets no env file.
 - Keeping env files outside the repo keeps them out of the `/workspace` bind mount.
+- Another folder: set `DEVCONTAINER_ENV_DIR` to a path relative to your home folder, e.g. `export DEVCONTAINER_ENV_DIR=.config/envs` in your shell profile. VS Code reads it at its start, so restart VS Code after a change.
+
+### AI Container
+
+- Claude Code updates itself. Codex updates on every container start.
+- `git` is read-only: a wrapper lets only reading commands through. It guards against mistakes; it is no security boundary.
+- No ports are forwarded, not even detected ones.
 
 ### Getting Started (Development)
 

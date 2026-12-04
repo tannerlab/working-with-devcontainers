@@ -6,6 +6,8 @@
       "NODE_VERSION": "24"
     }
   },
+  // No core dumps in /workspace. The hostname shows the container in the prompt.
+  "runArgs": ["--ulimit", "core=0", "--hostname", "ai--${localWorkspaceFolderBasename}"],
   "containerEnv": {
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
   },
@@ -16,8 +18,14 @@
   "workspaceFolder": "/workspace",
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
   "remoteUser": "vscode",
+  "otherPortsAttributes": {
+    "onAutoForward": "ignore"
+  },
+  // Fixes owners in the mounts. Skips read-only files: Docker Desktop can't chown them (git objects).
+  "onCreateCommand": "sudo find /workspace /vscode $HOME/.claude $HOME/.codex \\( ! -user vscode -o ! -group vscode \\) -perm -u+w -exec chown -h vscode:vscode {} +",
   "postCreateCommand": "echo \"alias ll='ls -alF'\" >> $HOME/.bashrc",
-  "postStartCommand": "sudo chown -R vscode:vscode /vscode $HOME/.claude $HOME/.codex || true",
+  // Codex doesn't update itself.
+  "postStartCommand": "sudo find /workspace /vscode $HOME/.claude $HOME/.codex \\( ! -user vscode -o ! -group vscode \\) -perm -u+w -exec chown -h vscode:vscode {} + && (sudo npm install -g @openai/codex@latest --no-fund --no-audit >/dev/null 2>&1 || echo 'Codex update failed; keeping the installed version.')",
   "customizations": {
     "vscode": {
       "extensions": [

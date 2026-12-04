@@ -6,17 +6,25 @@
       "NODE_VERSION": "24"
     }
   },
-  "initializeCommand": "bash -lc 'mkdir -p \"$HOME/code-envs\"; f=\"$HOME/code-envs/${localWorkspaceFolderBasename}.env\"; [ -f \"$f\" ] || : > \"$f\"'",
+  // Creates ~/${DEVCONTAINER_ENV_DIR:-code-envs}/<repo>.env if missing.
+  "initializeCommand": "bash -c 'f=\"${localEnv:HOME}/${localEnv:DEVCONTAINER_ENV_DIR:code-envs}/${localWorkspaceFolderBasename}.env\"; mkdir -p \"$(dirname \"$f\")\"; [ -f \"$f\" ] || : > \"$f\"'",
+  // No core dumps in /workspace. The hostname shows the container in the prompt.
   "runArgs": [
+    "--ulimit",
+    "core=0",
+    "--hostname",
+    "dev--${localWorkspaceFolderBasename}",
     "--env-file",
-    "${env:HOME}/code-envs/${localWorkspaceFolderBasename}.env"
+    "${localEnv:HOME}/${localEnv:DEVCONTAINER_ENV_DIR:code-envs}/${localWorkspaceFolderBasename}.env"
   ],
   "forwardPorts": [3000],
   "workspaceFolder": "/workspace",
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
   "remoteUser": "vscode",
+  // Fixes owners in the mounts. Skips read-only files: Docker Desktop can't chown them (git objects).
+  "onCreateCommand": "sudo find /workspace /vscode \\( ! -user vscode -o ! -group vscode \\) -perm -u+w -exec chown -h vscode:vscode {} +",
   "postCreateCommand": "echo \"alias ll='ls -alF'\" >> $HOME/.bashrc && cd /workspace && if [ ! -d \"node_modules\" ]; then npm ci; fi",
-  "postStartCommand": "sudo chown -R vscode:vscode /vscode || true",
+  "postStartCommand": "sudo find /workspace /vscode \\( ! -user vscode -o ! -group vscode \\) -perm -u+w -exec chown -h vscode:vscode {} +",
   "customizations": {
     "vscode": {
       "extensions": [

@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/base:bookworm
+FROM mcr.microsoft.com/devcontainers/base:trixie
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl git ca-certificates build-essential \
@@ -11,21 +11,19 @@ RUN curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash - && \
     apt-get install -y nodejs && \
     rm -rf /var/lib/apt/lists/*
 
-# Install claude code
-RUN curl -fsSL https://claude.ai/install.sh | bash
+RUN npm install -g @openai/codex && codex --version
 
-# Install codex cli
-RUN npm install -g @openai/codex
-
-USER root
-# Read-only git wrapper in front of the system git binary
 COPY bin/git /usr/local/bin/git
 RUN chmod +x /usr/local/bin/git
 
-# Mount points for the persisted agent-state volumes, seeded with the codex defaults
+# A new volume takes its owner and content from these dirs
 COPY codex-config.toml /home/vscode/.codex/config.toml
 RUN mkdir -p /home/vscode/.claude /home/vscode/.codex && \
     chown -R vscode:vscode /home/vscode/.claude /home/vscode/.codex
 
+# As vscode, so Claude Code can update itself
 USER vscode
+ENV PATH="/home/vscode/.local/bin:${PATH}"
+RUN curl -fsSL https://claude.ai/install.sh | bash
+
 WORKDIR /workspace
