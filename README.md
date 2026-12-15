@@ -24,6 +24,7 @@ Both bind-mount the repo into `/workspace` (changes persist on the host).
 
 - Claude Code updates itself. Codex updates on every container start.
 - `git` is read-only: a wrapper lets only reading commands through. It guards against mistakes; it is no security boundary.
+- `.devcontainer/` and `.git/` are read-only: code from them runs on the host (`initializeCommand`, git hooks and config). The container gets no SSH key or git credentials.
 - No ports are forwarded, not even detected ones.
 
 ### Getting Started (Development)

@@ -13,7 +13,10 @@
   },
   "mounts": [
     "source=ai-claude-${localWorkspaceFolderBasename},target=/home/vscode/.claude,type=volume",
-    "source=ai-codex-${localWorkspaceFolderBasename},target=/home/vscode/.codex,type=volume"
+    "source=ai-codex-${localWorkspaceFolderBasename},target=/home/vscode/.codex,type=volume",
+    // Read-only: code from these runs on the host (initializeCommand, git hooks and config).
+    "source=${localWorkspaceFolder}/.devcontainer,target=/workspace/.devcontainer,type=bind,readonly",
+    "source=${localWorkspaceFolder}/.git,target=/workspace/.git,type=bind,readonly"
   ],
   "workspaceFolder": "/workspace",
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
@@ -21,13 +24,19 @@
   "otherPortsAttributes": {
     "onAutoForward": "ignore"
   },
-  // Fixes owners in the mounts. Skips read-only files: Docker Desktop cannot chown them (git objects).
-  "onCreateCommand": "sudo find /workspace $(ls -d /vscode 2>/dev/null) $HOME/.claude $HOME/.codex \\( ! -user vscode -o ! -group vscode \\) -perm -u+w -exec chown -h vscode:vscode {} +",
+  // Fixes owners in the mounts. Skips the read-only mounts and read-only files: Docker Desktop cannot chown them (git objects).
+  "onCreateCommand": "sudo find /workspace $(ls -d /vscode 2>/dev/null) $HOME/.claude $HOME/.codex \\( -path /workspace/.devcontainer -o -path /workspace/.git \\) -prune -o \\( ! -user vscode -o ! -group vscode \\) -perm -u+w -exec chown -h vscode:vscode {} +",
   "postCreateCommand": "echo \"alias ll='ls -alF'\" >> $HOME/.bashrc",
   // Codex does not update itself.
-  "postStartCommand": "sudo find /workspace $(ls -d /vscode 2>/dev/null) $HOME/.claude $HOME/.codex \\( ! -user vscode -o ! -group vscode \\) -perm -u+w -exec chown -h vscode:vscode {} + && (sudo npm install -g @openai/codex@latest --no-fund --no-audit >/dev/null 2>&1 || echo 'Codex update failed; keeping the installed version.')",
+  "postStartCommand": "sudo find /workspace $(ls -d /vscode 2>/dev/null) $HOME/.claude $HOME/.codex \\( -path /workspace/.devcontainer -o -path /workspace/.git \\) -prune -o \\( ! -user vscode -o ! -group vscode \\) -perm -u+w -exec chown -h vscode:vscode {} + && (sudo npm install -g @openai/codex@latest --no-fund --no-audit >/dev/null 2>&1 || echo 'Codex update failed; keeping the installed version.')",
+  // VS Code forwards the host's SSH agent and git credentials at each attach. Removing them keeps agents away from the remotes.
+  "postAttachCommand": "rm -f /tmp/vscode-ssh-auth-*.sock; sudo /usr/bin/git config --system --unset-all credential.helper; /usr/bin/git config --global --unset-all credential.helper; true",
+  "remoteEnv": { "SSH_AUTH_SOCK": "" },
   "customizations": {
     "vscode": {
+      "settings": {
+        "git.terminalAuthentication": false
+      },
       "extensions": [
         "biomejs.biome",
         "bradlc.vscode-tailwindcss",
